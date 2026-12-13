@@ -31,9 +31,11 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/ShabnamDisplay"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 # The version comes from the VERSION file; the build number from BUILD_NUMBER, else the number
-# of commits, else 1.
+# of commits plus 20.
 VERSION="$(sed -n '1p' VERSION | tr -d '[:space:]')"
-BUILD="${BUILD_NUMBER:-$(git rev-list --count HEAD 2>/dev/null || echo 1)}"
+# +20: the app's history was split out of the shabnam-laptop repository, where build 27 was the
+# 7th commit that touched it; the offset keeps build numbers going up from there.
+BUILD="${BUILD_NUMBER:-$((20 + $(git rev-list --count HEAD 2>/dev/null || echo 0)))}"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" -c "Set :CFBundleVersion $BUILD" "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp -R Resources/en.lproj Resources/zh-Hans.lproj Resources/ru.lproj "$APP/Contents/Resources/"
